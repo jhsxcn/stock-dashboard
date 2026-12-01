@@ -78339,5 +78339,87 @@
    "src": "kpl",
    "phase": "冰点"
   }
+ },
+ "2026-12-01": {
+  "稀土永磁": {
+   "rank": 1,
+   "score": 8574,
+   "fund": 17.66,
+   "pct": 4.826,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "机器人概念": {
+   "rank": 2,
+   "score": 7700,
+   "fund": -65.12,
+   "pct": -1.619,
+   "src": "kpl",
+   "phase": "高潮"
+  },
+  "医药": {
+   "rank": 3,
+   "score": 6290,
+   "fund": -13.0,
+   "pct": -0.811,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "锂电池": {
+   "rank": 4,
+   "score": 2066,
+   "fund": 2.52,
+   "pct": -0.601,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "股权转让": {
+   "rank": 5,
+   "score": 1371,
+   "fund": -3.15,
+   "pct": -1.084,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "SOFC电池": {
+   "rank": 6,
+   "score": 1110,
+   "fund": 6.34,
+   "pct": 1.103,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "电力": {
+   "rank": 7,
+   "score": 940,
+   "fund": -2.17,
+   "pct": -0.411,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "元器件": {
+   "rank": 8,
+   "score": 905,
+   "fund": 24.39,
+   "pct": -0.029,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "PCB概念": {
+   "rank": 9,
+   "score": 904,
+   "fund": -31.44,
+   "pct": -0.955,
+   "src": "kpl",
+   "phase": "退潮"
+  },
+  "地产链": {
+   "rank": 10,
+   "score": 875,
+   "fund": 8.29,
+   "pct": -0.06,
+   "src": "kpl",
+   "phase": "启动"
+  }
  }
 }
