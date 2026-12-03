@@ -78505,85 +78505,113 @@
   }
  },
  "2026-12-03": {
-  "化工": {
+  "华为概念": {
    "rank": 1,
-   "score": 15534,
-   "fund": 22.13,
-   "pct": 1.731,
-   "src": "kpl",
-   "phase": "启动"
+   "score": 7700,
+   "fund": -3.45,
+   "pct": 32,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
+  },
+  "人工智能": {
+   "rank": 2,
+   "score": 6150,
+   "fund": -7.17,
+   "pct": 25,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
+  },
+  "DeepSeek概念": {
+   "rank": 3,
+   "score": 6050,
+   "fund": -7.46,
+   "pct": 23,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
+  },
+  "网络安全": {
+   "rank": 4,
+   "score": 5400,
+   "fund": -5.41,
+   "pct": 20,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
+  },
+  "芯片概念": {
+   "rank": 5,
+   "score": 5350,
+   "fund": 2.59,
+   "pct": 27,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 2
+  },
+  "智慧城市": {
+   "rank": 6,
+   "score": 5350,
+   "fund": -5.82,
+   "pct": 19,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
+  },
+  "数据安全": {
+   "rank": 7,
+   "score": 5100,
+   "fund": -4.99,
+   "pct": 18,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
+  },
+  "智慧政务": {
+   "rank": 8,
+   "score": 5050,
+   "fund": -7.32,
+   "pct": 17,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
   },
   "数字经济": {
-   "rank": 2,
-   "score": 14402,
-   "fund": 18.59,
-   "pct": 1.184,
-   "src": "kpl",
-   "phase": "扩散"
+   "rank": 9,
+   "score": 5050,
+   "fund": -6.78,
+   "pct": 19,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
   },
-  "芯片": {
-   "rank": 3,
-   "score": 8746,
-   "fund": -80.69,
-   "pct": 0.707,
-   "src": "kpl",
-   "phase": "高潮"
-  },
-  "华为概念": {
-   "rank": 4,
-   "score": 6354,
-   "fund": -8.75,
-   "pct": 0.841,
-   "src": "kpl",
-   "phase": "退潮"
+  "信创": {
+   "rank": 10,
+   "score": 5000,
+   "fund": -5.35,
+   "pct": 18,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
   },
   "AI应用": {
-   "rank": 5,
-   "score": 5791,
-   "fund": 9.55,
-   "pct": 0.913,
-   "src": "kpl",
-   "phase": "震荡"
+   "rank": 11,
+   "score": 4900,
+   "fund": -8.36,
+   "pct": 16,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
   },
-  "算力": {
-   "rank": 6,
-   "score": 4531,
-   "fund": -24.99,
-   "pct": 0.513,
-   "src": "kpl",
-   "phase": "退潮"
-  },
-  "基础建设": {
-   "rank": 7,
-   "score": 3908,
-   "fund": 4.08,
-   "pct": 1.032,
-   "src": "kpl",
-   "phase": "启动"
-  },
-  "机器人概念": {
-   "rank": 8,
-   "score": 3807,
-   "fund": -40.76,
-   "pct": 0.23,
-   "src": "kpl",
-   "phase": "退潮"
-  },
-  "金融概念": {
-   "rank": 9,
-   "score": 2053,
-   "fund": 4.1,
-   "pct": 1.011,
-   "src": "kpl",
-   "phase": "启动"
-  },
-  "实控人变更": {
-   "rank": 10,
-   "score": 1827,
-   "fund": 1.55,
-   "pct": 0.846,
-   "src": "kpl",
-   "phase": "启动"
+  "数据要素": {
+   "rank": 12,
+   "score": 4750,
+   "fund": -6.41,
+   "pct": 17,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 6
   }
  }
 }
