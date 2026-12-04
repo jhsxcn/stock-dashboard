@@ -357,7 +357,8 @@ function runYiZhi(){
       if(!/开盘换手|竞价换手/.test(kw)) extras.push('开盘换手Z');
       if(!/开盘量比|竞价量比/.test(kw)) extras.push('开盘量比');
       if(!/自由流通股本/.test(kw)) extras.push('自由流通股本');
-      if(!/封单金额|封单额/.test(kw)) extras.push('封单金额');   // ★ 资金评分封单组
+      // ★ 2026-12-04 修复：同 runEastmoney，封单金额不得并入补数主问句（会把结果限制为涨停票）。
+      //   封单额统一由 applyEastmoney 落表后独立按代码补齐。
       if(extras.length) kw+='，'+extras.join('，');
     })();
     var body=JSON.stringify({keyWord:kw, pageSize:1000, pageNo:1, fingerprint:EM_FP, date:di});
@@ -443,6 +444,14 @@ function applyEastmoney(d){
     ROWS.push(r); curRows.push(r); added.push(r);
   });
   wqStatus('东财返回 '+added.length+' 只（'+di+'，资金流为今日实时，竞价昨比/开盘昨比由腾讯补算）');
+  // ★ 2026-12-04 修复：封单额独立按代码补齐（仅涨停票有值，非涨停票显示「—」，不编造）。
+  //   严禁并入选股主问句（实测会把结果限制为涨停票或 code=201）；这里用独立问句，主集合不变。
+  var needSeal=added.filter(function(r){ return r.seal_amt==null; });
+  if(needSeal.length) emByCode(needSeal,'封单金额',function(map){
+    var n=0;
+    needSeal.forEach(function(r){ var a=map[r.code]; if(a && a.seal_amt!=null){ r.seal_amt=a.seal_amt; n++; } });
+    if(n) render();
+  }, di);
   fetchManualFlow(added);   // 仅补新浪资金流；集合竞价字段保留东财所选日期值（不受盘中刷新覆盖）
   // ★ 东财历史回测(emHis)：bl/zb 用东财所选日期源站值，保留不覆盖（day/query 只有今日/昨日，无法回溯历史）
   //   东财今日：bl/zb 东财问句通常不含"昨比/今竞昨竞"列 → 用腾讯 day/query 一并补算（与问财/问达同口径）
@@ -467,7 +476,9 @@ function runEastmoney(q){
     if(!/开盘换手|竞价换手/.test(q)) extras.push('开盘换手Z');
     if(!/开盘量比|竞价量比/.test(q)) extras.push('开盘量比');
     if(!/自由流通股本/.test(q)) extras.push('自由流通股本');   // ★ 用户口径：开盘换手Z=竞价量/自由流通股，须取源站自由流通股本
-    if(!/封单金额|封单额/.test(q)) extras.push('封单金额');    // ★ 资金评分：封单组3项依赖封单额（东财支持，问达不支持走东财补数）
+    // ★ 2026-12-04 修复：严禁把「封单金额」并入选股主问句——实测只要问句含封单金额，东财就把返回集
+    //   限制为涨停票（如「竞价涨幅3到8」88只→6只全涨停），甚至直接 code=201 失败（如「涨跌幅3到8，封单金额」）。
+    //   封单额改由 applyEastmoney 落表后用独立按代码问句 emByCode(added,'封单金额') 补齐，资金评分封单组不受影响。
     if(extras.length) kw += '，'+extras.join('，');
   })();
   // 直连优先：东财 ACAO 按请求 Origin 回写（托管页 http://111.231.79.7 与本地文件 null 均放行）
@@ -621,9 +632,9 @@ function applyWenda(d){
 //     ⇒ 必须分批（每批 ≤80）+ 校验 columns 含目标列，否则补数全空且表面“成功”。
 // fields=纯字段名串；cb(map) 收到 {code: parseEastmoney结果}，全部分批完成后一次性回调。
 var EM_FIELD_HINT={'自由流通股本':'自由流通股本','封单金额':'封单额','开盘涨幅':'竞价涨','开盘换手Z':'竞价换手','开盘量比':'竞价量比'};
-function emByCode(rows, fields, cb){
+function emByCode(rows, fields, cb, dateStr){
   if(!rows||!rows.length) return;
-  var di=fmtDateLocal(new Date());
+  var di=dateStr||fmtDateLocal(new Date());   // ★ 2026-12-04：可选日期，历史回测按所选日期补封单额
   var hints=fields.split(/[，,]/).map(function(x){ return EM_FIELD_HINT[x.trim()]||x.trim(); }).filter(Boolean);
   var BATCH=80, batches=[];
   for(var i=0;i<rows.length;i+=BATCH) batches.push(rows.slice(i,i+BATCH));
