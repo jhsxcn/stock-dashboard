@@ -78941,5 +78941,87 @@
    "src": "kpl",
    "phase": "冰点"
   }
+ },
+ "2026-12-10": {
+  "芯片": {
+   "rank": 1,
+   "score": 7662,
+   "fund": 97.71,
+   "pct": 1.425,
+   "src": "kpl",
+   "phase": "扩散"
+  },
+  "机器人概念": {
+   "rank": 2,
+   "score": 5734,
+   "fund": 24.75,
+   "pct": 1.154,
+   "src": "kpl",
+   "phase": "高潮"
+  },
+  "酿酒": {
+   "rank": 3,
+   "score": 4286,
+   "fund": 10.81,
+   "pct": 2.95,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "旅游": {
+   "rank": 4,
+   "score": 4124,
+   "fund": 8.78,
+   "pct": 3.241,
+   "src": "kpl",
+   "phase": "扩散"
+  },
+  "数字经济": {
+   "rank": 5,
+   "score": 3927,
+   "fund": 9.75,
+   "pct": 1.414,
+   "src": "kpl",
+   "phase": "退潮"
+  },
+  "虚拟人": {
+   "rank": 6,
+   "score": 3883,
+   "fund": 17.2,
+   "pct": 2.339,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "算力": {
+   "rank": 7,
+   "score": 3124,
+   "fund": 19.68,
+   "pct": 1.356,
+   "src": "kpl",
+   "phase": "震荡"
+  },
+  "食品饮料": {
+   "rank": 8,
+   "score": 2512,
+   "fund": 7.1,
+   "pct": 3.068,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "AI应用": {
+   "rank": 9,
+   "score": 2128,
+   "fund": -7.46,
+   "pct": 1.63,
+   "src": "kpl",
+   "phase": "扩散"
+  },
+  "PCB概念": {
+   "rank": 10,
+   "score": 1739,
+   "fund": 17.63,
+   "pct": 1.433,
+   "src": "kpl",
+   "phase": "启动"
+  }
  }
 }
