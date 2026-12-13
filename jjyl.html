@@ -118,6 +118,15 @@ tbody tr:nth-child(even) td.stk,tbody tr:nth-child(even) td.nm{background:var(--
 .wencaibar button.ghost{background:var(--bg-card);color:var(--text)}
 .wencaibar button:active{transform:scale(.96)}
 .wencaibar .status{width:100%;font-size:11px;color:var(--muted);line-height:1.5;min-height:14px}
+.fs-cell{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.fs-cell:hover{filter:brightness(1.3)}
+#chartModal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+#chartModal.open{display:flex}
+.chart-modal-box{width:min(1100px,100%);height:min(92vh,980px);background:var(--bg-card);border:1px solid var(--border-strong);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.chart-modal-head{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.chart-modal-head b{font-size:14px;color:var(--text)}
+.chart-modal-head button{margin-left:auto;padding:5px 14px;border:1px solid var(--border-strong);border-radius:7px;background:var(--bg);color:var(--text);font-size:13px;cursor:pointer}
+#chartFrame{flex:1;width:100%;border:0;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -882,7 +891,11 @@ function render(){
         td.innerHTML='<span class="name-link" onclick="gotoTdx(\''+r.code+'\')">'+r.name+'</span>';
       } else {
         td.textContent=val;
-        if(c.k==='fundScore') td.title=fundTip(r);   // 悬停显示6项明细/达标状态
+        if(c.k==='fundScore'){
+          td.title=fundTip(r)+'\n点击查看该股竞价擒牛图（日K/分时）';
+          td.classList.add('fs-cell');
+          td.onclick=function(){ openChart(r.code,r.name); };
+        }
       }
       tr.appendChild(td);
     });
@@ -1068,6 +1081,18 @@ function fetchManualFlow(rows){
 }
 function gotoEm(code){ window.open('http://quote.eastmoney.com/'+prefix(code)+code+'.html', '_blank'); }
 function gotoTdx(code){ window.location.href='http://www.treeid/code_'+code; }
+// ===== 点击资金评分 → 弹出对应股票的竞价擒牛图（日K/分时） =====
+function openChart(code,name){
+  if(!/^\d{6}$/.test(String(code||''))) return;
+  var f=document.getElementById('chartFrame');
+  document.getElementById('chartModalTitle').textContent='竞价擒牛图 · '+(name||code)+' · '+code;
+  f.src='竞价擒牛图.html?code='+encodeURIComponent(code);   // 同目录相对路径，file:// 直接可用
+  document.getElementById('chartModal').classList.add('open');
+}
+function closeChart(){
+  document.getElementById('chartModal').classList.remove('open');
+  document.getElementById('chartFrame').src='about:blank';
+}
 
 // ===== 一键导入通达信自定义板块 =====
 function exportToTdx(){
@@ -1464,6 +1489,12 @@ startLive();
     <div class="acts">
       <button type="button" onclick="cancelEmDate()">取消</button>
     </div>
+  </div>
+</div>
+<div id="chartModal" onclick="if(event.target===this)closeChart()">
+  <div class="chart-modal-box">
+    <div class="chart-modal-head"><b id="chartModalTitle">竞价擒牛图</b><button type="button" onclick="closeChart()">✕ 关闭</button></div>
+    <iframe id="chartFrame" title="竞价擒牛图"></iframe>
   </div>
 </div>
 </body>
