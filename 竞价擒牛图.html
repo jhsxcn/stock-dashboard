@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>竞价擒牛主图 · 网页直连腾讯行情</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#141a22; --line:#252d38; --txt:#d7dee8; --sub:#8592a3;
+    --up:#ff4d4f; --down:#22c55e; --gold:#ffd54a; --green:#26c281; --blue:#4aa3ff; --magenta:#ff5cf0; --gray:#8b95a5;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+  .wrap{max-width:980px;margin:0 auto;padding:12px 12px 28px}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;padding:6px 2px 12px;border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.5px;color:#fff}
+  header .tag{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:2px 8px}
+  header .price{margin-left:auto;font-size:22px;font-weight:700;color:var(--up)}
+  header .chg{font-size:14px;color:var(--up)}
+  .query{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+  .query input{flex:1;min-width:220px;background:var(--panel);border:1px solid #33404f;border-radius:7px;color:var(--txt);padding:10px 12px;font-size:14px;outline:none}
+  .query input:focus{border-color:var(--blue)}
+  .query button{background:var(--blue);border:0;border-radius:7px;color:#04101e;font-weight:700;padding:10px 20px;font-size:14px;cursor:pointer}
+  .query button:disabled{opacity:.5;cursor:wait}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--sub);align-items:center}
+  .quick button{background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--sub);padding:3px 9px;cursor:pointer;font-size:11px}
+  .quick button:hover{border-color:var(--blue);color:var(--blue)}
+  .tabs{display:flex;gap:6px;margin-top:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .tabs button{background:transparent;border:1px solid transparent;border-radius:7px;color:var(--sub);padding:7px 15px;font-size:13px;cursor:pointer}
+  .tabs button.active-tab{background:var(--panel);border-color:#33404f;color:#fff;font-weight:700}
+  .status{font-size:12px;color:var(--sub);margin:6px 2px 0;min-height:18px}
+  .status.err{color:var(--up)}
+  .meta{font-size:12px;color:var(--sub);padding:8px 2px;display:flex;flex-wrap:wrap;gap:6px 16px}
+  .meta b{color:var(--txt);font-weight:600}
+  .chart-box{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 6px 4px}
+  canvas{display:block;width:100%;touch-action:none}
+  #mainCanvas{height:440px}
+  #volCanvas{height:104px;margin-top:2px}
+  #tooltip{position:absolute;pointer-events:none;display:none;z-index:9;background:#0b1016ee;border:1px solid #33404f;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.65;white-space:nowrap;box-shadow:0 6px 20px #0008}
+  #tooltip .r{color:var(--up)} #tooltip .g{color:var(--down)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 4px 4px;font-size:12px;color:var(--sub)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .legend .ln{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:5px;vertical-align:3px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .card .k{font-size:11px;color:var(--sub);margin-bottom:5px}
+  .card .v{font-size:16px;font-weight:700;color:#fff}
+  .sig{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .sig h3{margin:0 0 8px;font-size:13px;color:var(--gold);font-weight:600}
+  .sig ul{margin:0;padding-left:18px;font-size:12px;line-height:1.9;color:var(--txt)}
+  .sig .none{color:var(--sub)}
+  footer{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--sub);line-height:1.7}
+  @media(max-width:640px){
+    .wrap{padding:8px 8px 22px} header h1{font-size:16px} header .price{font-size:19px}
+    #mainCanvas{height:320px} #volCanvas{height:82px}
+    .card .v{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>竞价擒牛主图</h1>
+    <span class="tag" id="tagStock">输入代码开始查询</span>
+    <span class="tag" id="tagPeriod">日线 · 前复权</span>
+    <span class="price" id="priceTop">—</span><span class="chg" id="chgTop"></span>
+  </header>
+
+  <div class="query">
+    <input id="codeInput" type="text" placeholder="股票代码 / 名称，如 sz000812、600519、贵州茅台" autocomplete="off">
+    <button id="btnQuery">查询主图</button>
+    <div class="quick">
+      <span>快捷：</span>
+      <button data-code="sz000812">陕西金叶</button>
+      <button data-code="sh600519">贵州茅台</button>
+      <button data-code="sz000001">平安银行</button>
+      <button data-code="sz300750">宁德时代</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button id="tabMinute" data-view="minute">📈 分时</button>
+    <button id="tabDayK" class="active-tab" data-view="dayK">📊 日K</button>
+  </div>
+  <div class="status" id="status">已就绪。输入代码或点击快捷按钮查询任意 A 股。</div>
+
+  <div class="meta">
+    <span>数据日期：<b id="dataDate">—</b></span>
+    <span>数据源：<b id="srcName">—</b></span>
+    <span id="metaFormula">公式：<b>竞价抢筹 · 趋势通道分级</b></span>
+    <span id="metaBars">K线：<b id="barCount">—</b> 根</span>
+  </div>
+
+  <div class="chart-box">
+    <canvas id="mainCanvas"></canvas>
+    <canvas id="volCanvas"></canvas>
+    <div id="tooltip"></div>
+  </div>
+
+  <div class="legend" id="legendDay">
+    <span><i style="background:#3b6fe0"></i>0 极弱区(蓝)</span>
+    <span><i style="background:#2fbf6b"></i>1 偏弱区(绿)</span>
+    <span><i style="background:#8b95a5"></i>2 中性区(灰)</span>
+    <span><i style="background:#ffd54a"></i>3 偏强区(黄)</span>
+    <span><i style="background:#ff5cf0"></i>4 极强区(洋红)</span>
+    <span><span class="ln" style="border-color:#ffd54a"></span>次上趋势</span>
+    <span><span class="ln" style="border-color:#26c281"></span>下趋势</span>
+    <span><span class="ln" style="border-color:#4aa3ff;border-top-style:dashed"></span>上趋势(原NODRAW·参考)</span>
+    <span><span class="ln" style="border-color:#9aa4b2;border-top-style:dashed"></span>次下趋势(原NODRAW·参考)</span>
+  </div>
+
+  <div class="legend" id="legendMin" style="display:none">
+    <span><span class="ln" style="border-color:#64748b;border-top-style:dashed"></span>竞价可撤单 09:15-09:20</span>
+    <span><span class="ln" style="border-color:#ff4d4d"></span>竞价不可撤单 09:20-09:25</span>
+    <span><span class="ln" style="border-color:#f59e0b;border-top-style:dotted"></span>盘前整理 09:25-09:30</span>
+    <span><span class="ln" style="border-color:#3b82f6"></span>连续竞价 09:30 后</span>
+    <span><span class="ln" style="border-color:#f59e0b;border-top-style:dashed"></span>均价线</span>
+  </div>
+
+  <div id="dayExtras">
+  <div class="stats">
+    <div class="card"><div class="k">当前趋势级别</div><div class="v" id="curZone">—</div></div>
+    <div class="card"><div class="k">上趋势 MA(L,20)×1.2</div><div class="v" id="vUp" style="color:#4aa3ff">—</div></div>
+    <div class="card"><div class="k">次上趋势 MA(L,20)×1.1</div><div class="v" id="vUp2" style="color:#ffd54a">—</div></div>
+    <div class="card"><div class="k">次下趋势 MA(H,20)×0.9</div><div class="v" id="vDn2">—</div></div>
+    <div class="card"><div class="k">下趋势 MA(H,20)×0.8</div><div class="v" id="vDn" style="color:#26c281">—</div></div>
+  </div>
+
+  <div class="sig">
+    <h3>主力状态信号（公式 DRAWTEXT 复刻）</h3>
+    <ul id="sigList"><li class="none">查询后计算…</li></ul>
+  </div>
+  </div>
+
+  <footer>
+    说明：本页严格复刻通达信「竞价抢筹」公式——以 MA(LOW,20) 与 MA(HIGH,20) 构建四条通道线，按收盘价所处通道将每根K线分为 0~4 级并着色，再叠加 5 类主力状态文字信号。<b>该指标本质是日K趋势通道分级工具，并非集合竞价专用指标</b>；"竞价擒牛"为页面标题，信号名称沿用通达信原文。<br>
+    数据：网页直接用腾讯行情拉取——日K <b>fqkline/get</b>（与「竞价猎手.html」同源，取最近 130 根）；分时 <b>minute/query</b>，按竞价猎手口径分段着色（可撤单/不可撤单/盘前整理/连续竞价）并以累计成交额÷累计成交量计算均价线。无需本地服务；名称搜索用腾讯 smartbox JSONP。日K颜色表示"趋势级别"而非涨跌，成交量柱按红涨绿跌显示。<br>
+    免责声明：以上内容基于客观行情数据与用户提供的公式整理生成，仅供学习研究参考，不构成任何投资建议或个股推荐。投资有风险，决策需谨慎。
+  </footer>
+</div>
+
+<script>
+const KLINE_API = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get';
+const MINUTE_API = 'https://web.ifzq.gtimg.cn/appstock/app/minute/query';
+const SEARCH_API = 'https://smartbox.gtimg.cn/s3/';
+const ZONE_COLORS=['#3b6fe0','#2fbf6b','#8b95a5','#ffd54a','#ff5cf0'];
+const ZONE_NAMES=['0 极弱区','1 偏弱区','2 中性区','3 偏强区','4 极强区'];
+
+let D=[], N=0, up=[], up2=[], dn2=[], dn=[], zone=[], signals=[];
+let hover=-1, geo={};
+let viewMode='dayK', currentCode='', currentName='';
+let minuteData=[], minuteInfo={}, mHover=-1, mGeo={}, minuteCache={};
+
+const $ = id => document.getElementById(id);
+const main=$('mainCanvas'), vol=$('volCanvas');
+const mctx=main.getContext('2d'), vctx=vol.getContext('2d'), tip=$('tooltip');
+
+function setStatus(msg, err){
+  const el=$('status');
+  el.textContent = msg;
+  el.className = 'status' + (err ? ' err' : '');
+}
+
+function setup(canvas,ctx,h){
+  const dpr=window.devicePixelRatio||1, w=canvas.clientWidth;
+  canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {w,h};
+}
+function fmtVol(v){ return v>=10000? (v/10000).toFixed(1)+'万手' : Math.round(v)+'手'; }
+function fmtAmt(v){ return v>=1e8? (v/1e8).toFixed(2)+'亿' : v>=1e4? (v/1e4).toFixed(0)+'万' : '—'; }
+
+// ===== 公式计算 =====
+function MA(idx,field,n){ if(idx<n-1)return null; let s=0; for(let k=idx-n+1;k<=idx;k++)s+=D[k][field]; return s/n; }
+function compute(){
+  N=D.length; up=[]; up2=[]; dn2=[]; dn=[]; zone=[]; signals=[];
+  for(let i=0;i<N;i++){
+    const ml=MA(i,4,20), mh=MA(i,3,20);          // 4=low, 3=high
+    up[i] =ml!=null? ml*1.2:null;
+    up2[i]=ml!=null? ml*1.1:null;
+    dn2[i]=mh!=null? mh*0.9:null;
+    dn[i] =mh!=null? mh*0.8:null;
+    const c=D[i][2];
+    let z=null;
+    if(up2[i]!=null){
+      if(c>up2[i]) z=(c>up[i])?4:3;
+      else if(c>dn2[i] && c<up2[i]) z=2;
+      else z=(c<dn[i])?0:1;
+    }
+    zone[i]=z;
+  }
+  for(let i=1;i<N;i++){
+    const p=zone[i-1],c=zone[i];
+    const push=(t,pos,col)=>signals.push({i,text:t,pos,color:col});
+    if(p===2&&c===1) push('←主力出货','h','#22c55e');
+    if(p===3&&c===4) push('←主力入场','l','#ff5cf0');
+    if(p===3&&c===2) push('←主力洗盘','h','#ffffff');
+    if(p===1&&c===0) push('←主力建仓','l','#ff4d4f');
+    if(p===2&&c===4) push('←主力入场','l','#ff5cf0');
+  }
+  const i=N-1;
+  $('barCount').textContent=N;
+  $('curZone').textContent=ZONE_NAMES[zone[i]];
+  $('curZone').style.color=ZONE_COLORS[zone[i]];
+  $('vUp').textContent=up[i].toFixed(2);
+  $('vUp2').textContent=up2[i].toFixed(2);
+  $('vDn2').textContent=dn2[i].toFixed(2);
+  $('vDn').textContent=dn[i].toFixed(2);
+  const recent=signals.slice(-6).reverse();
+  $('sigList').innerHTML=recent.length? recent.map(s=>`<li>${D[s.i][0]} · <span style="color:${s.color}">${s.text}</span> · 级别 ${zone[s.i-1]}→${zone[s.i]}</li>`).join('') : '<li class="none">区间内无信号</li>';
+}
+
+// ===== 绘图 =====
+function drawDay(){
+  if(N<2) return;
+  const M=setup(main,mctx,main.clientHeight), V=setup(vol,vctx,vol.clientHeight);
+  const padL=8, padR=54, padT=14, padB=22;
+  const plotW=M.w-padL-padR, plotH=M.h-padT-padB;
+  const step=plotW/N;
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<N;i++){ lo=Math.min(lo,D[i][4]); hi=Math.max(hi,D[i][3]);
+    [up[i],up2[i],dn2[i],dn[i]].forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);}}); }
+  const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
+  const X=i=>padL+step*(i+0.5);
+  const Y=p=>padT+(hi-p)/(hi-lo)*plotH;
+
+  mctx.clearRect(0,0,M.w,M.h);
+  mctx.font='10px sans-serif'; mctx.textBaseline='middle';
+  for(let k=0;k<=4;k++){
+    const p=lo+(hi-lo)*k/4, y=Y(p);
+    mctx.strokeStyle='#202833'; mctx.lineWidth=1;
+    mctx.beginPath(); mctx.moveTo(padL,y); mctx.lineTo(M.w-padR,y); mctx.stroke();
+    mctx.fillStyle='#7b8798'; mctx.textAlign='left'; mctx.fillText(p.toFixed(2),M.w-padR+6,y);
+  }
+  const tick=Math.max(1,Math.round(N/7));
+  mctx.textAlign='center';
+  for(let i=0;i<N;i+=tick){ mctx.fillStyle='#7b8798'; mctx.fillText(D[i][0].slice(5),X(i),M.h-9); }
+
+  function line(arr,color,width,dash){
+    mctx.save(); mctx.strokeStyle=color; mctx.lineWidth=width; mctx.setLineDash(dash||[]);
+    mctx.beginPath(); let started=false;
+    for(let i=0;i<N;i++){ if(arr[i]==null)continue; if(!started){mctx.moveTo(X(i),Y(arr[i]));started=true;} else mctx.lineTo(X(i),Y(arr[i])); }
+    mctx.stroke(); mctx.restore();
+  }
+  line(up,'#4aa3ff88',1,[4,4]);
+  line(dn2,'#9aa4b277',1,[3,4]);
+  line(up2,'#ffd54a',1.8);
+  line(dn,'#26c281',1.8);
+
+  const bw=Math.max(2,Math.min(12,step*0.64));
+  for(let i=0;i<N;i++){
+    const d=D[i], x=X(i), col=ZONE_COLORS[zone[i]];
+    mctx.strokeStyle=col; mctx.fillStyle=col; mctx.lineWidth=1;
+    mctx.beginPath(); mctx.moveTo(Math.round(x)+0.5,Y(d[3])); mctx.lineTo(Math.round(x)+0.5,Y(d[4])); mctx.stroke();
+    const y1=Y(Math.max(d[1],d[2])), y2=Y(Math.min(d[1],d[2]));
+    mctx.fillRect(x-bw/2,y1,bw,Math.max(1,y2-y1));
+  }
+
+  const last=D[N-1][2], ly=Y(last);
+  mctx.save(); mctx.setLineDash([3,3]); mctx.strokeStyle='#ff4d4f88';
+  mctx.beginPath(); mctx.moveTo(padL,ly); mctx.lineTo(M.w-padR,ly); mctx.stroke(); mctx.restore();
+  mctx.fillStyle='#ff4d4f'; mctx.textAlign='left'; mctx.fillText(last.toFixed(2),M.w-padR+6,ly);
+
+  const used={};
+  mctx.font='10px sans-serif';
+  signals.forEach(s=>{
+    const key=s.text+s.pos; const lastI=used[key]??-99;
+    if(s.i-lastI<4) return; used[key]=s.i;
+    const d=D[s.i], x=X(s.i);
+    let y = s.pos==='h'? Y(d[3])-8 : Y(d[4])+10;
+    y=Math.max(padT+6,Math.min(M.h-padB-6,y));
+    mctx.fillStyle=s.color; mctx.textAlign='left';
+    mctx.fillText(s.text,Math.min(x+3,M.w-padR-56),y);
+  });
+
+  if(hover>=0){
+    const x=X(hover);
+    mctx.save(); mctx.setLineDash([3,3]); mctx.strokeStyle='#8fa3bd'; mctx.lineWidth=1;
+    mctx.beginPath(); mctx.moveTo(x,padT); mctx.lineTo(x,M.h-padB); mctx.stroke(); mctx.restore();
+  }
+  geo={X,Y,step,padL,padR,plotW,plotH,M,V};
+
+  vctx.clearRect(0,0,V.w,V.h);
+  let vmax=0; for(let i=0;i<N;i++) vmax=Math.max(vmax,D[i][5]);
+  const vTop=6,vBot=V.h-16,vH=vBot-vTop;
+  vctx.font='10px sans-serif'; vctx.textAlign='left'; vctx.fillStyle='#7b8798';
+  vctx.fillText('成交量',padL+2,vTop+2);
+  for(let i=0;i<N;i++){
+    const d=D[i], x=X(i), h=d[5]/vmax*vH;
+    vctx.fillStyle=d[2]>=d[1]?'#ff4d4f':'#22c55e';
+    vctx.fillRect(x-bw/2,vBot-h,bw,Math.max(1,h));
+  }
+  if(hover>=0){
+    const x=X(hover); vctx.save(); vctx.setLineDash([3,3]); vctx.strokeStyle='#8fa3bd';
+    vctx.beginPath(); vctx.moveTo(x,0); vctx.lineTo(x,V.h); vctx.stroke(); vctx.restore();
+  }
+  vctx.fillStyle='#7b8798'; vctx.textAlign='right';
+  vctx.fillText(fmtVol(vmax),V.w-padR,vTop+2);
+}
+
+// ===== 分时图（沿用竞价猎手口径） =====
+function fmtShares(v){ return v>=1e8? (v/1e8).toFixed(2)+'亿股' : v>=1e4? (v/1e4).toFixed(1)+'万股' : Math.round(v)+'股'; }
+function segOf(t){
+  if(t>='09:15' && t<'09:20') return 'observe';
+  if(t>='09:20' && t<='09:25') return 'decision';
+  if(t>'09:25' && t<='09:30') return 'preopen';
+  return 'trade';
+}
+const SEG_STYLE={
+  observe:{color:'#64748b',width:2,dash:[5,4]},
+  decision:{color:'#ff4d4d',width:3,dash:[]},
+  preopen:{color:'#f59e0b',width:2,dash:[2,3]},
+  trade:{color:'#3b82f6',width:1.5,dash:[]}
+};
+function volColor(d,i){
+  const s=segOf(d.time);
+  if(i===0) return 'rgba(59,130,246,.6)';
+  if(s==='observe') return 'rgba(100,116,139,.5)';
+  if(s==='decision') return 'rgba(255,77,77,.8)';
+  if(s==='preopen') return 'rgba(245,158,11,.6)';
+  return d.price>=minuteData[i-1].price?'rgba(255,77,77,.6)':'rgba(0,179,134,.6)';
+}
+function drawMinute(){
+  const M=setup(main,mctx,main.clientHeight), V=setup(vol,vctx,vol.clientHeight);
+  const n=minuteData.length;
+  if(n<2) return;
+  const padL=8,padR=58,padT=14,padB=22, plotW=M.w-padL-padR;
+  const pre=minuteInfo.preClose||minuteData[0].price;
+  const maxAbs=Math.max(0.3,...minuteData.map(d=>Math.abs(d.pct)));
+  const yMax=Math.ceil(maxAbs*1.2*10)/10;
+  const upPct=(Math.round(pre*1.1*100)/100-pre)/pre*100, dnPct=(Math.round(pre*0.9*100)/100-pre)/pre*100;
+  const X=i=>padL+plotW*(n<=1?0:i/(n-1));
+  const Y=p=>padT+(yMax-p)/(2*yMax)*(M.h-padT-padB);
+
+  mctx.clearRect(0,0,M.w,M.h);
+  mctx.font='10px sans-serif'; mctx.textBaseline='middle';
+  for(let k=0;k<=4;k++){
+    const pct=yMax-(2*yMax)*k/4, y=Y(pct);
+    mctx.strokeStyle='#202833'; mctx.lineWidth=1;
+    mctx.beginPath(); mctx.moveTo(padL,y); mctx.lineTo(M.w-padR,y); mctx.stroke();
+    mctx.fillStyle='#7b8798'; mctx.textAlign='left';
+    mctx.fillText((pct>=0?'+':'')+pct.toFixed(2)+'%',M.w-padR+5,y);
+    mctx.fillText((pre*(1+pct/100)).toFixed(2),M.w-padR+5,y+9);
+  }
+  const tick=Math.max(1,Math.round(n/8));
+  mctx.textAlign='center'; mctx.fillStyle='#7b8798';
+  for(let i=0;i<n;i+=tick) mctx.fillText(minuteData[i].time,X(i),M.h-9);
+
+  [[upPct,'#ff4d4d','涨停 +'+upPct.toFixed(2)+'%'],[0,'#64748b','昨收 '+pre.toFixed(2)],[dnPct,'#00b386','跌停 '+dnPct.toFixed(2)+'%']].forEach(([p,c,label])=>{
+    mctx.save(); mctx.setLineDash([3,3]); mctx.strokeStyle=c; mctx.lineWidth=1;
+    mctx.beginPath(); mctx.moveTo(padL,Y(p)); mctx.lineTo(M.w-padR,Y(p)); mctx.stroke(); mctx.restore();
+    mctx.fillStyle=c; mctx.textAlign='left'; mctx.fillText(label,padL+3,Y(p)-7);
+  });
+
+  Object.keys(SEG_STYLE).forEach(key=>{
+    const st=SEG_STYLE[key];
+    mctx.save(); mctx.strokeStyle=st.color; mctx.lineWidth=st.width; mctx.setLineDash(st.dash);
+    mctx.beginPath(); let started=false;
+    for(let i=0;i<n;i++){
+      if(segOf(minuteData[i].time)!==key){ started=false; continue; }
+      if(!started){ mctx.moveTo(X(i),Y(minuteData[i].pct)); started=true; }
+      else mctx.lineTo(X(i),Y(minuteData[i].pct));
+    }
+    mctx.stroke(); mctx.restore();
+  });
+  mctx.save(); mctx.strokeStyle='#f59e0b'; mctx.lineWidth=1; mctx.setLineDash([4,3]);
+  mctx.beginPath(); minuteData.forEach((d,i)=>{ i?mctx.lineTo(X(i),Y(d.avgPct)):mctx.moveTo(X(i),Y(d.avgPct)); });
+  mctx.stroke(); mctx.restore();
+
+  if(mHover>=0){
+    const x=X(mHover); mctx.save(); mctx.setLineDash([3,3]); mctx.strokeStyle='#8fa3bd';
+    mctx.beginPath(); mctx.moveTo(x,padT); mctx.lineTo(x,M.h-padB); mctx.stroke(); mctx.restore();
+  }
+  mGeo={X,Y,padL,plotW,n};
+
+  vctx.clearRect(0,0,V.w,V.h);
+  let vmax=0; minuteData.forEach(d=>vmax=Math.max(vmax,d.volume));
+  const vTop=6,vBot=V.h-16,vH=vBot-vTop;
+  vctx.font='10px sans-serif'; vctx.textAlign='left'; vctx.fillStyle='#7b8798';
+  vctx.fillText('成交量',padL+2,vTop+2);
+  minuteData.forEach((d,i)=>{
+    const h=d.volume/vmax*vH;
+    vctx.fillStyle=volColor(d,i);
+    vctx.fillRect(X(i)-Math.max(1,plotW/n/2),vBot-h,Math.max(1.5,plotW/n*0.8),Math.max(1,h));
+  });
+  if(mHover>=0){
+    const x=X(mHover); vctx.save(); vctx.setLineDash([3,3]); vctx.strokeStyle='#8fa3bd';
+    vctx.beginPath(); vctx.moveTo(x,0); vctx.lineTo(x,V.h); vctx.stroke(); vctx.restore();
+  }
+  vctx.fillStyle='#7b8798'; vctx.textAlign='right'; vctx.fillText(fmtShares(vmax),V.w-padR,vTop+2);
+}
+function draw(){ if(viewMode==='minute') drawMinute(); else drawDay(); }
+
+async function fetchMinuteDirect(code){
+  const r=await fetch(MINUTE_API+'?code='+code+'&_='+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw new Error('分时请求失败 HTTP '+r.status);
+  const j=await r.json();
+  const node=j.data && j.data[code];
+  const raw=node && node.data && node.data.data;
+  if(!raw || !raw.length) throw new Error('暂无分时数据');
+  const qt=node.qt && node.qt[code];
+  const pre=Number(qt && qt[4]) || Number(raw[0].split(' ')[1]) || 0;
+  if(!pre) throw new Error('分时数据缺少昨收价');
+  let cumA=0,cumV=0;
+  const list=[];
+  for(const item of raw){
+    const p=String(item).split(' ');
+    if(p.length<3) continue;
+    const price=Number(p[1])||0, volHand=Number(p[2])||0, vol=volHand*100, amt=Number(p[3])||0;
+    cumA+=amt; cumV+=vol;
+    list.push({
+      time:p[0].slice(0,2)+':'+p[0].slice(2,4),
+      price, volume:vol, amount:amt,
+      avgPrice:cumV>0?cumA/cumV:price,
+      pct:(price-pre)/pre*100,
+      avgPct:cumV>0?(cumA/cumV-pre)/pre*100:0
+    });
+  }
+  if(!list.length) throw new Error('分时数据解析为空');
+  return {list,preClose:pre,date:node.data.date||'',name:(qt&&qt[1])||currentName};
+}
+async function loadMinute(code){
+  if(!code) return;
+  setStatus('正在加载 '+code+' 分时数据…');
+  try{
+    if(!minuteCache[code]) minuteCache[code]=await fetchMinuteDirect(code);
+    const m=minuteCache[code];
+    minuteData=m.list; minuteInfo=m; mHover=-1; tip.style.display='none';
+    if(m.name) currentName=m.name;
+    $('dataDate').textContent=m.date? m.date.slice(0,4)+'-'+m.date.slice(4,6)+'-'+m.date.slice(6,8) : $('dataDate').textContent;
+    $('srcName').textContent='腾讯行情网页直连（分时）';
+    draw();
+    setStatus('已加载 '+currentName+'（'+code+'）分时 · '+minuteData.length+' 分钟 · 昨收 '+minuteInfo.preClose.toFixed(2));
+  }catch(e){ setStatus('分时加载失败：'+(e.message||e),true); }
+}
+function setView(v){
+  viewMode=v;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active-tab',b.dataset.view===v));
+  $('legendDay').style.display=v==='dayK'?'':'none';
+  $('legendMin').style.display=v==='minute'?'':'none';
+  $('dayExtras').style.display=v==='dayK'?'':'none';
+  $('metaFormula').style.display=v==='dayK'?'':'none';
+  $('metaBars').style.display=v==='dayK'?'':'none';
+  $('tagPeriod').textContent=v==='dayK'?'日线 · 前复权':'分时 · 当日';
+  hover=-1; mHover=-1; tip.style.display='none';
+  if(v==='minute') loadMinute(currentCode); else draw();
+}
+
+function onMoveMinute(e){
+  const n=minuteData.length; if(n<2) return;
+  const r=main.getBoundingClientRect();
+  const cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  const {padL,plotW,n:cnt}=mGeo;
+  mHover=Math.max(0,Math.min(cnt-1,Math.round((cx-padL)/plotW*(cnt-1))));
+  const d=minuteData[mHover];
+  const cls=v=>`<span class="${v>=0?'r':'g'}">${v>=0?'+':''}${v.toFixed(2)}%</span>`;
+  const segName={observe:'竞价可撤单',decision:'竞价不可撤单',preopen:'盘前整理',trade:'连续竞价'}[segOf(d.time)];
+  tip.innerHTML=`<b>${d.time}</b>　${segName}<br>`+
+    `价格 <b>${d.price.toFixed(2)}</b>　涨跌 ${cls(d.pct)}<br>`+
+    `均价 ${d.avgPrice.toFixed(2)}　${cls(d.avgPct)}<br>`+
+    `分钟量 ${fmtShares(d.volume)}<br>分钟额 ${fmtAmt(d.amount)}`;
+  tip.style.display='block';
+  const tw=tip.offsetWidth, th=tip.offsetHeight;
+  let px=cx+14; if(px+tw>r.width-4) px=cx-tw-14;
+  let py=(e.touches?e.touches[0].clientY:e.clientY)-r.top-th-10; if(py<0)py=8;
+  tip.style.left=Math.max(2,px)+'px'; tip.style.top=py+'px';
+  draw();
+}
+function onMove(e){
+  if(viewMode==='minute') return onMoveMinute(e);
+  if(N<2) return;
+  const r=main.getBoundingClientRect();
+  const cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  const {padL,step}=geo;
+  let i=Math.floor((cx-padL)/step);
+  hover=Math.max(0,Math.min(N-1,i));
+  const d=D[hover], prev=hover>0?D[hover-1][2]:d[1];
+  const chg=(d[2]-prev)/prev*100;
+  const cls=v=>`<span class="${v>=0?'r':'g'}">${v>=0?'+':''}${v.toFixed(2)}%</span>`;
+  tip.innerHTML=`<b>${d[0]}</b>　${ZONE_NAMES[zone[hover]]}<br>`+
+    `开 ${d[1].toFixed(2)}　高 ${d[3].toFixed(2)}<br>低 ${d[4].toFixed(2)}　收 <b>${d[2].toFixed(2)}</b><br>`+
+    `涨跌 ${cls(chg)}　换手 ${d[7]?d[7].toFixed(2)+'%':'—'}<br>量 ${fmtVol(d[5])}　额 ${fmtAmt(d[6])}<br>`+
+    `<span style="color:#4aa3ff">上 ${up[hover]!=null?up[hover].toFixed(2):'—'}</span>　`+
+    `<span style="color:#ffd54a">次上 ${up2[hover]!=null?up2[hover].toFixed(2):'—'}</span><br>`+
+    `次下 ${dn2[hover]!=null?dn2[hover].toFixed(2):'—'}　`+
+    `<span style="color:#26c281">下 ${dn[hover]!=null?dn[hover].toFixed(2):'—'}</span>`;
+  tip.style.display='block';
+  const tw=tip.offsetWidth, th=tip.offsetHeight;
+  let px=cx+14; if(px+tw>r.width-4) px=cx-tw-14;
+  let py=(e.touches?e.touches[0].clientY:e.clientY)-r.top-th-10; if(py<0)py=8;
+  tip.style.left=Math.max(2,px)+'px'; tip.style.top=py+'px';
+  draw();
+}
+main.addEventListener('mousemove',onMove);
+main.addEventListener('touchmove',e=>{e.preventDefault();onMove(e);},{passive:false});
+main.addEventListener('mouseleave',()=>{hover=-1;mHover=-1;tip.style.display='none';draw();});
+main.addEventListener('touchend',()=>{hover=-1;mHover=-1;tip.style.display='none';draw();});
+window.addEventListener('resize',draw);
+
+// ===== 查询 =====
+function renderHeader(d){
+  const q=d.quote||{};
+  $('tagStock').textContent=(d.name||d.code)+' · '+d.code;
+  $('dataDate').textContent=d.date||'—';
+  $('srcName').textContent=d.source||'—';
+  if(q.price!=null){
+    const pct=q.change_percent!=null?Number(q.change_percent):0;
+    const col=pct>=0?'var(--up)':'var(--down)';
+    $('priceTop').textContent=Number(q.price).toFixed(2);
+    $('priceTop').style.color=col;
+    $('chgTop').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';
+    $('chgTop').style.color=col;
+  }else{
+    const last=D[N-1][2], prev=D[N-2]?D[N-2][2]:D[N-1][1];
+    const pct=(last-prev)/prev*100;
+    $('priceTop').textContent=last.toFixed(2);
+    $('priceTop').style.color=pct>=0?'var(--up)':'var(--down)';
+    $('chgTop').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';
+    $('chgTop').style.color=pct>=0?'var(--up)':'var(--down)';
+  }
+}
+
+function normalizeCode(s){
+  s=String(s||'').trim().toLowerCase().replace(/\.(sh|sz)$/,'');
+  if(/^\d{6}$/.test(s)) s=(/^[569]/.test(s)?'sh':/^[48]/.test(s)?'bj':'sz')+s;
+  if(!/^(sh|sz|bj)\d{6}$/.test(s)) throw new Error('代码格式不正确，示例: sz000812 / 600519');
+  return s;
+}
+
+// 腾讯 smartbox 返回的是 JS 变量赋值（无 CORS），用 script 标签 JSONP 方式读取
+function tencentSearch(q){
+  return new Promise((resolve,reject)=>{
+    const prev=window.v_hint;
+    window.v_hint='';
+    const sc=document.createElement('script');
+    sc.src=SEARCH_API+'?q='+encodeURIComponent(q)+'&t=gp&_='+Date.now();
+    sc.onload=()=>{
+      const raw=String(window.v_hint||'');
+      if(prev===undefined) delete window.v_hint; else window.v_hint=prev;
+      sc.remove();
+      const first=raw.split('^')[0].split('~');
+      if(first.length>=2 && /^\d{6}$/.test(first[1])) resolve((first[0]+first[1]).toLowerCase());
+      else reject(new Error('未找到匹配的股票：'+q));
+    };
+    sc.onerror=()=>{sc.remove();reject(new Error('名称搜索请求失败'));};
+    document.head.appendChild(sc);
+  });
+}
+
+async function resolveCode(text){
+  const s=text.trim();
+  if(!s) throw new Error('请输入股票代码或名称');
+  if(/^[a-zA-Z]{2}\d{6}$/.test(s) || /^\d{6}$/.test(s)) return normalizeCode(s);
+  return await tencentSearch(s);
+}
+
+// 与「竞价猎手.html」fetchKlineData 同源：腾讯 fqkline 前复权日K
+async function fetchDirect(code){
+  const url=KLINE_API+'?param='+code+',day,,,640,qfq&_='+Date.now();
+  const r=await fetch(url,{cache:'no-store'});
+  if(!r.ok) throw new Error('K线请求失败 HTTP '+r.status);
+  const j=await r.json();
+  const d=j.data && j.data[code];
+  if(!d) throw new Error('无该代码行情数据');
+  const raw=d.qfqday||d.day||d.hfqday;
+  if(!raw || !raw.length) throw new Error('日K数据为空');
+  const bars=raw.slice(-130).map(it=>[it[0],Number(it[1])||0,Number(it[2])||0,Number(it[3])||0,Number(it[4])||0,Number(it[5])||0,0,0]);
+  let name=code, quote={};
+  const qt=d.qt && d.qt[code];
+  if(qt && qt.length>32){
+    name=qt[1]||code;
+    quote={price:Number(qt[3]),prev_close:Number(qt[4]),open:Number(qt[5]),change_percent:Number(qt[32]),time:qt[30]};
+  }
+  return {bars,name,quote,date:bars[bars.length-1][0],source:'腾讯行情网页直连（前复权）',code,updated:new Date().toLocaleString('zh-CN')};
+}
+
+async function query(text){
+  const btn=$('btnQuery');
+  btn.disabled=true; setStatus('正在查询 '+text+' …');
+  try{
+    const code=await resolveCode(text);
+    const d=await fetchDirect(code);
+    D=(d.bars||[]).map(b=>[b[0],Number(b[1]),Number(b[2]),Number(b[3]),Number(b[4]),Number(b[5])||0,Number(b[6])||0,Number(b[7])||0]);
+    if(D.length<25) throw new Error('日K数据不足，无法计算 20 日均线');
+    currentCode=code; currentName=d.name;
+    hover=-1; mHover=-1; tip.style.display='none';
+    compute(); renderHeader(d);
+    $('codeInput').value=code;
+    if(viewMode==='dayK'){
+      draw();
+      setStatus('已加载 '+d.name+'（'+d.code+'）· '+d.bars.length+' 根日K · '+d.source+' · 更新于 '+d.updated);
+    }else{
+      await loadMinute(code);
+    }
+    history.replaceState(null,'','?code='+encodeURIComponent(code));
+  }catch(e){
+    setStatus('查询失败：'+(e.message||e),true);
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+$('btnQuery').addEventListener('click',()=>query($('codeInput').value));
+$('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')query(e.target.value);});
+document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>query(b.dataset.code)));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+
+const initParams=new URLSearchParams(location.search);
+if(initParams.get('view')==='minute') setView('minute');
+query(initParams.get('code')||'sz000812');
+</script>
+</body>
+</html>
