@@ -79269,5 +79269,87 @@
    "src": "kpl",
    "phase": "冰点"
   }
+ },
+ "2026-12-16": {
+  "机器人概念": {
+   "rank": 1,
+   "score": 7608,
+   "fund": 47.44,
+   "pct": 0.142,
+   "src": "kpl",
+   "phase": "高潮"
+  },
+  "物理AI": {
+   "rank": 2,
+   "score": 2645,
+   "fund": 3.0,
+   "pct": 0.695,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "锂电池": {
+   "rank": 3,
+   "score": 1815,
+   "fund": 12.07,
+   "pct": -0.217,
+   "src": "kpl",
+   "phase": "高潮"
+  },
+  "商业航天": {
+   "rank": 4,
+   "score": 939,
+   "fund": 0.8,
+   "pct": -0.05,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "光通信": {
+   "rank": 5,
+   "score": 818,
+   "fund": 97.46,
+   "pct": 0.796,
+   "src": "kpl",
+   "phase": "扩散"
+  },
+  "电机电控": {
+   "rank": 6,
+   "score": 494,
+   "fund": 6.27,
+   "pct": 0.251,
+   "src": "kpl",
+   "phase": "退潮"
+  },
+  "数字经济": {
+   "rank": 7,
+   "score": 434,
+   "fund": 2.04,
+   "pct": -0.37,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "光伏": {
+   "rank": 8,
+   "score": 392,
+   "fund": 3.72,
+   "pct": -0.53,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "造纸": {
+   "rank": 9,
+   "score": 370,
+   "fund": 5.28,
+   "pct": -0.92,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "端侧AI": {
+   "rank": 10,
+   "score": 300,
+   "fund": 10.38,
+   "pct": 0.615,
+   "src": "kpl",
+   "phase": "启动"
+  }
  }
 }
