@@ -79351,5 +79351,87 @@
    "src": "kpl",
    "phase": "冰点"
   }
+ },
+ "2026-12-17": {
+  "机器人概念": {
+   "rank": 1,
+   "score": 10091,
+   "fund": 19.0,
+   "pct": 0.776,
+   "src": "kpl",
+   "phase": "高潮"
+  },
+  "数字经济": {
+   "rank": 2,
+   "score": 6142,
+   "fund": 6.56,
+   "pct": 0.597,
+   "src": "kpl",
+   "phase": "扩散"
+  },
+  "端侧AI": {
+   "rank": 3,
+   "score": 4934,
+   "fund": 32.74,
+   "pct": 1.466,
+   "src": "kpl",
+   "phase": "扩散"
+  },
+  "AI应用": {
+   "rank": 4,
+   "score": 4754,
+   "fund": 8.04,
+   "pct": 0.715,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "核电": {
+   "rank": 5,
+   "score": 2530,
+   "fund": 6.31,
+   "pct": 0.427,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "物理AI": {
+   "rank": 6,
+   "score": 1864,
+   "fund": 2.7,
+   "pct": 0.806,
+   "src": "kpl",
+   "phase": "退潮"
+  },
+  "华为概念": {
+   "rank": 7,
+   "score": 1493,
+   "fund": -12.58,
+   "pct": 0.669,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "PCB概念": {
+   "rank": 8,
+   "score": 1136,
+   "fund": 26.17,
+   "pct": 0.656,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "股权转让": {
+   "rank": 9,
+   "score": 817,
+   "fund": 0.22,
+   "pct": 0.109,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "智能驾驶": {
+   "rank": 10,
+   "score": 799,
+   "fund": -2.36,
+   "pct": 0.742,
+   "src": "kpl",
+   "phase": "启动"
+  }
  }
 }
