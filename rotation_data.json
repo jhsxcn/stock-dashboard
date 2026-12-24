@@ -79761,5 +79761,87 @@
    "src": "kpl",
    "phase": "冰点"
   }
+ },
+ "2026-12-24": {
+  "机器人概念": {
+   "rank": 1,
+   "score": 27650,
+   "fund": 93.25,
+   "pct": 2.072,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "数字经济": {
+   "rank": 2,
+   "score": 4269,
+   "fund": 20.94,
+   "pct": 0.805,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "算力": {
+   "rank": 3,
+   "score": 3831,
+   "fund": 16.46,
+   "pct": 0.917,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "新型工业化": {
+   "rank": 4,
+   "score": 2722,
+   "fund": 19.33,
+   "pct": 1.582,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "医药": {
+   "rank": 5,
+   "score": 2517,
+   "fund": 6.64,
+   "pct": 0.482,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "AI应用": {
+   "rank": 6,
+   "score": 2470,
+   "fund": 18.07,
+   "pct": 1.099,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "汽车零部件": {
+   "rank": 7,
+   "score": 2133,
+   "fund": 10.64,
+   "pct": 1.717,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "端侧AI": {
+   "rank": 8,
+   "score": 1618,
+   "fund": 14.08,
+   "pct": 1.405,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "金融概念": {
+   "rank": 9,
+   "score": 1601,
+   "fund": 8.86,
+   "pct": 0.325,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "物理AI": {
+   "rank": 10,
+   "score": 931,
+   "fund": 2.56,
+   "pct": 2.057,
+   "src": "kpl",
+   "phase": "启动"
+  }
  }
 }
