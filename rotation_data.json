@@ -79843,5 +79843,87 @@
    "src": "kpl",
    "phase": "冰点"
   }
+ },
+ "2026-12-25": {
+  "数字经济": {
+   "rank": 1,
+   "score": 3658,
+   "fund": 1.02,
+   "pct": -3.341,
+   "src": "kpl",
+   "phase": "高潮"
+  },
+  "锂电池": {
+   "rank": 2,
+   "score": 2305,
+   "fund": 0.91,
+   "pct": -2.656,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "稀土永磁": {
+   "rank": 3,
+   "score": 1997,
+   "fund": 18.87,
+   "pct": 0.279,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "保险": {
+   "rank": 4,
+   "score": 672,
+   "fund": -0.72,
+   "pct": 0.729,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "钠电池": {
+   "rank": 5,
+   "score": 283,
+   "fund": 0.97,
+   "pct": -0.827,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "港口": {
+   "rank": 6,
+   "score": 61,
+   "fund": 0.24,
+   "pct": 0.617,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "银行": {
+   "rank": 7,
+   "score": 47,
+   "fund": -8.6,
+   "pct": 0.475,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "中特估": {
+   "rank": 8,
+   "score": 9,
+   "fund": 1.57,
+   "pct": 0.091,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "VPN": {
+   "rank": 9,
+   "score": -58,
+   "fund": -0.0,
+   "pct": 0.589,
+   "src": "kpl",
+   "phase": "启动"
+  },
+  "高股息精选": {
+   "rank": 10,
+   "score": -61,
+   "fund": 0.71,
+   "pct": -0.62,
+   "src": "kpl",
+   "phase": "启动"
+  }
  }
 }
