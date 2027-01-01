@@ -80253,5 +80253,115 @@
    "src": "kpl",
    "phase": "冰点"
   }
+ },
+ "2027-01-01": {
+  "人工智能": {
+   "rank": 1,
+   "score": 6350,
+   "fund": 32.62,
+   "pct": 35,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "信创": {
+   "rank": 2,
+   "score": 6300,
+   "fund": 24.64,
+   "pct": 34,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "DeepSeek概念": {
+   "rank": 3,
+   "score": 6150,
+   "fund": 30.31,
+   "pct": 33,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "华为概念": {
+   "rank": 4,
+   "score": 6000,
+   "fund": 8.9,
+   "pct": 32,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "AI应用": {
+   "rank": 5,
+   "score": 5600,
+   "fund": 19.34,
+   "pct": 30,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "数据安全": {
+   "rank": 6,
+   "score": 5550,
+   "fund": 28.23,
+   "pct": 29,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "AI智能体": {
+   "rank": 7,
+   "score": 5400,
+   "fund": 30.26,
+   "pct": 28,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "数字经济": {
+   "rank": 8,
+   "score": 4950,
+   "fund": 19.42,
+   "pct": 25,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "网络安全": {
+   "rank": 9,
+   "score": 4500,
+   "fund": 28.96,
+   "pct": 22,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "机器人概念": {
+   "rank": 10,
+   "score": 4450,
+   "fund": 23.26,
+   "pct": 25,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 2
+  },
+  "云计算": {
+   "rank": 11,
+   "score": 4400,
+   "fund": 30.85,
+   "pct": 22,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  },
+  "数据要素": {
+   "rank": 12,
+   "score": 4350,
+   "fund": 3.35,
+   "pct": 21,
+   "src": "wencai_fallback",
+   "phase": "启动",
+   "max_lb": 3
+  }
  }
 }
